@@ -1,9 +1,15 @@
 #!/bin/sh
-# Builds SSH Deck and installs it for the current user (~/.local).
+# Installs SSH Deck for the current user (~/.local).
+# From a release tarball it installs the bundled binary; from a source checkout it builds first.
 set -e
 cd "$(dirname "$0")"
-cargo build --release
-install -Dm755 target/release/sshdeck "$HOME/.local/bin/sshdeck"
+if [ -f Cargo.toml ]; then
+    cargo build --release
+    bin=target/release/sshdeck
+else
+    bin=./sshdeck
+fi
+install -Dm755 "$bin" "$HOME/.local/bin/sshdeck"
 # Absolute Exec path: launchers started by the WM (i3, dmenu) often lack ~/.local/bin in PATH.
 mkdir -p "$HOME/.local/share/applications"
 sed "s|^Exec=sshdeck|Exec=$HOME/.local/bin/sshdeck|" data/sshdeck.desktop \

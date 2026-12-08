@@ -25,6 +25,13 @@ There's nothing to set up. If `ssh myhost` works in your shell, it works in SSH 
 - **Keyboard first.** Filter, connect and switch without touching the mouse.
 - **Same look everywhere.** One dark palette across the sidebar, window chrome and terminal.
 
+## Download
+
+Grab the latest build from [**Releases**](https://github.com/hanneskiene/sshdeck/releases/latest):
+
+- **Windows:** `SshDeck-windows-x64.exe` is a single self-contained exe. Download and run it; no .NET install needed.
+- **Linux:** `sshdeck-linux-x86_64.tar.gz` contains a prebuilt binary. It needs GTK ≥ 4.14 and VTE ≥ 0.76 (GTK 4) from your distro, for example Arch, Fedora 40+ or Ubuntu 24.04+. Unpack it and run `./install.sh` to put it in `~/.local/bin` with a menu entry.
+
 ## Keyboard shortcuts
 
 | Shortcut | Action |
@@ -40,7 +47,7 @@ There's nothing to set up. If `ssh myhost` works in your shell, it works in SSH 
 
 Right-click a host to connect, reconnect or disconnect it.
 
-## Linux
+## Building on Linux
 
 Written in Rust with **GTK 4** and **VTE**, the terminal engine behind GNOME Terminal and Ptyxis. It renders on the GPU, starts instantly and ships as a single ~500 KB binary. It uses the window manager's decorations, so it fits right in on tiling WMs like i3 and Sway.
 
@@ -64,7 +71,7 @@ cd linux
 
 Or just build and run it with `cargo run --release`.
 
-## Windows
+## Building on Windows
 
 A WPF app on .NET 9, using the Windows Terminal control ([EasyWindowsTerminalControl](https://github.com/mitchcapper/EasyWindowsTerminalControl)) for the terminal and the OpenSSH client that ships with Windows. On Windows 11 the title bar is tinted to match the app.
 
