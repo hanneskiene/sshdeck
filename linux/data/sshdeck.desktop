@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=SSH Deck
+Comment=Your ~/.ssh/config hosts, one click from a terminal
+Exec=sshdeck
+Icon=sshdeck
+Terminal=false
+Categories=System;TerminalEmulator;Network;
+Keywords=ssh;terminal;remote;server;

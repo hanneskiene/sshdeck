@@ -1,0 +1,233 @@
+﻿<Window x:Class="SshDeck.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:SshDeck"
+        Title="SSH Deck" Icon="Assets/app.ico" Width="1180" Height="720" MinWidth="640" MinHeight="380"
+        Background="{StaticResource SurfaceBrush}"
+        FontFamily="{StaticResource UiFont}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <!-- Dark context menu -->
+        <Style TargetType="ContextMenu">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContextMenu">
+                        <Border Background="#1F1F24" BorderBrush="#2E2E35" BorderThickness="1"
+                                CornerRadius="8" Padding="4">
+                            <StackPanel IsItemsHost="True" />
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="MenuItem">
+            <Setter Property="OverridesDefaultStyle" Value="True" />
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}" />
+            <Setter Property="FontSize" Value="12" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="MenuItem">
+                        <Border x:Name="Bd" CornerRadius="5" Padding="12,6,24,6" Background="Transparent" MinWidth="140">
+                            <ContentPresenter ContentSource="Header" />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SelectedBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter Property="Foreground" Value="{StaticResource FaintBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="HostItem" TargetType="ListBoxItem">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+            <Setter Property="Margin" Value="0,1" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Bd" Background="Transparent" CornerRadius="7" Padding="10,7">
+                            <ContentPresenter />
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource HoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{StaticResource SelectedBrush}" />
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <DataTemplate x:Key="HostTemplate" DataType="{x:Type local:HostEntry}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="18" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Ellipse x:Name="Dot" Width="7" Height="7" Fill="{StaticResource IdleDot}"
+                         VerticalAlignment="Top" HorizontalAlignment="Left" Margin="0,6,0,0" />
+                <StackPanel Grid.Column="1">
+                    <TextBlock Text="{Binding Alias}" Foreground="{StaticResource TextBrush}" FontSize="13"
+                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding Subtitle}" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                               Margin="0,1,0,0" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding State}" Value="Connecting">
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource ConnectingDot}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Connected">
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource ConnectedDot}" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding State}" Value="Exited">
+                    <Setter TargetName="Dot" Property="Fill" Value="{StaticResource ExitedDot}" />
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240" />
+            <ColumnDefinition Width="1" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <!-- ───────────── Sidebar ───────────── -->
+        <Grid Background="{StaticResource SidebarBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Margin="14,12,14,8">
+                <Grid Margin="2,0,2,10">
+                    <TextBlock Text="HOSTS" Foreground="{StaticResource MutedBrush}" FontSize="11"
+                               FontWeight="SemiBold" />
+                    <TextBlock x:Name="CountText" HorizontalAlignment="Right"
+                               Foreground="{StaticResource FaintBrush}" FontSize="11" />
+                </Grid>
+
+                <Border Background="{StaticResource InputBrush}" CornerRadius="7" Padding="9,0">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="&#xE721;" FontFamily="{StaticResource IconFont}" FontSize="11"
+                                   Foreground="{StaticResource FaintBrush}" VerticalAlignment="Center" />
+                        <TextBlock x:Name="FilterHint" Grid.Column="1" Text="Filter   Ctrl+K" Margin="9,0,0,0"
+                                   Foreground="{StaticResource FaintBrush}" FontSize="12"
+                                   VerticalAlignment="Center" IsHitTestVisible="False" />
+                        <TextBox x:Name="FilterBox" Grid.Column="1" Margin="7,0,0,0" Padding="0,7"
+                                 Background="Transparent" BorderThickness="0" FontSize="12"
+                                 Foreground="{StaticResource TextBrush}" CaretBrush="{StaticResource TextBrush}"
+                                 SelectionBrush="{StaticResource AccentBrush}"
+                                 TextChanged="FilterBox_TextChanged" PreviewKeyDown="FilterBox_PreviewKeyDown" />
+                    </Grid>
+                </Border>
+            </StackPanel>
+
+            <ListBox x:Name="HostList" Grid.Row="1" Margin="8,0,6,0"
+                     Background="Transparent" BorderThickness="0"
+                     ItemContainerStyle="{StaticResource HostItem}"
+                     ItemTemplate="{StaticResource HostTemplate}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     SelectionChanged="HostList_SelectionChanged"
+                     PreviewMouseLeftButtonUp="HostList_Click"
+                     KeyDown="HostList_KeyDown"
+                     ContextMenuOpening="HostList_ContextMenuOpening" />
+
+            <TextBlock x:Name="NoMatchText" Grid.Row="1" Text="No matching hosts" Visibility="Collapsed"
+                       Foreground="{StaticResource FaintBrush}" FontSize="12"
+                       HorizontalAlignment="Center" Margin="0,18,0,0" />
+
+            <Border Grid.Row="2" BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0"
+                    Height="46" Padding="8,0">
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource GhostButton}" Click="OpenConfig_Click" ToolTip="Open ~/.ssh/config">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE70F;" FontFamily="{StaticResource IconFont}" FontSize="12"
+                                       VerticalAlignment="Center" />
+                            <TextBlock Text="Edit config" Margin="7,0,0,0" VerticalAlignment="Center" />
+                        </StackPanel>
+                    </Button>
+                    <Button Style="{StaticResource GhostButton}" Click="Reload_Click" ToolTip="Reload hosts">
+                        <TextBlock Text="&#xE72C;" FontFamily="{StaticResource IconFont}" FontSize="12" />
+                    </Button>
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Rectangle Grid.Column="1" Fill="{StaticResource DividerBrush}" />
+
+        <!-- ───────────── Content ───────────── -->
+        <Grid Grid.Column="2" Background="{StaticResource SurfaceBrush}">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <!-- One terminal per live session; only the active one is visible. -->
+            <Grid x:Name="TerminalStack" Margin="12,8,4,4" />
+
+            <StackPanel x:Name="Placeholder" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="&#xE756;" FontFamily="{StaticResource IconFont}" FontSize="30"
+                           Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="Select a host to connect" Margin="0,14,0,0" FontSize="14"
+                           Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="Ctrl+Tab switches between open sessions" Margin="0,4,0,0" FontSize="12"
+                           Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <StackPanel x:Name="EmptyConfig" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <TextBlock Text="&#xE756;" FontFamily="{StaticResource IconFont}" FontSize="30"
+                           Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center" />
+                <TextBlock Text="No hosts yet" Margin="0,14,0,0" FontSize="15" FontWeight="SemiBold"
+                           Foreground="{StaticResource TextBrush}" HorizontalAlignment="Center" />
+                <TextBlock Margin="0,6,0,0" FontSize="12" Foreground="{StaticResource MutedBrush}"
+                           TextAlignment="Center" HorizontalAlignment="Center" LineHeight="18">
+                    Add <Run FontFamily="Cascadia Mono, Consolas" Foreground="{StaticResource TextBrush}">Host</Run> entries to ~/.ssh/config.<LineBreak />
+                    The list updates as soon as you save.
+                </TextBlock>
+                <Button Style="{StaticResource FilledButton}" Content="Open ssh config" Margin="0,18,0,0"
+                        HorizontalAlignment="Center" Click="OpenConfig_Click" />
+            </StackPanel>
+
+            <!-- Shown under (not over: the terminal is a native HWND) a session whose ssh process ended. -->
+            <Border x:Name="ExitedPanel" Grid.Row="1" Visibility="Collapsed" Background="{StaticResource SidebarBrush}"
+                    BorderBrush="{StaticResource DividerBrush}" BorderThickness="0,1,0,0" Height="46" Padding="16,0,8,0">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Ellipse Width="7" Height="7" Fill="{StaticResource ExitedDot}" />
+                        <TextBlock Text="Session ended" Margin="10,0,0,0" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="{StaticResource TextBrush}" />
+                        <TextBlock x:Name="ExitedHost" Margin="8,0,0,0" FontSize="12"
+                                   Foreground="{StaticResource MutedBrush}" />
+                    </StackPanel>
+                    <Button x:Name="ReconnectButton" Style="{StaticResource FilledButton}" Padding="12,5"
+                            HorizontalAlignment="Right" VerticalAlignment="Center" Click="Reconnect_Click">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Reconnect" />
+                            <TextBlock Text="Enter" Margin="10,0,0,0" Foreground="{StaticResource MutedBrush}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

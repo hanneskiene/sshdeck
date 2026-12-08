@@ -1,0 +1,329 @@
+/* SSH Deck — one quiet dark surface: sidebar, chrome and terminal read as one. */
+
+window {
+  background-color: #111113;
+  color: #E4E4E8;
+  font-family: "Inter", "Adwaita Sans", "Cantarell", sans-serif;
+}
+
+.content, .content > stack, .session {
+  background-color: #111113;
+}
+
+/* ───────────── Sidebar ───────────── */
+
+.sidebar {
+  background-color: #17171A;
+}
+
+.divider {
+  background-color: #232327;
+  min-width: 1px;
+}
+
+.section {
+  color: #7E7E88;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+}
+
+.count {
+  color: #55555E;
+  font-size: 11px;
+}
+
+.filter {
+  background-color: #1F1F23;
+  border: 1px solid transparent;
+  border-radius: 7px;
+  padding: 0 8px 0 9px;
+  min-height: 30px;
+  transition: border-color 120ms ease-out;
+}
+
+.filter:focus-within {
+  border-color: alpha(#7AA2F7, 0.45);
+}
+
+.filter > image {
+  color: #55555E;
+  -gtk-icon-size: 12px;
+}
+
+.filter > text {
+  background: none;
+  color: #E4E4E8;
+  caret-color: #E4E4E8;
+  font-size: 12px;
+  min-height: 0;
+  padding: 0;
+}
+
+.filter > text > placeholder {
+  color: #55555E;
+}
+
+.filter > text > selection {
+  background-color: alpha(#7AA2F7, 0.45);
+  color: #FFFFFF;
+}
+
+.kbd {
+  color: #55555E;
+  background-color: #26262B;
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+list.hosts {
+  background: none;
+  color: inherit;
+}
+
+list.hosts > row.host {
+  background: none;
+  border-radius: 7px;
+  margin: 1px 0;
+  padding: 7px 10px;
+  outline: none;
+  transition: background-color 90ms ease-out;
+}
+
+list.hosts > row.host:hover {
+  background-color: #212126;
+}
+
+list.hosts > row.host:selected,
+list.hosts > row.host:selected:hover {
+  background-color: #2A2A31;
+  color: inherit;
+}
+
+list.hosts > row.host:focus-visible {
+  box-shadow: inset 0 0 0 1px alpha(#7AA2F7, 0.35);
+}
+
+.alias {
+  color: #E4E4E8;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.subtitle {
+  color: #7E7E88;
+  font-size: 11px;
+}
+
+.dot {
+  background-color: #4A4A52;
+  border-radius: 999px;
+  min-width: 7px;
+  min-height: 7px;
+  transition: background-color 220ms ease-out;
+}
+
+.dot.connecting { background-color: #E5C07B; }
+.dot.connected  { background-color: #7DCF7D; }
+.dot.exited     { background-color: #E06C75; }
+
+.footer {
+  border-top: 1px solid #232327;
+  min-height: 46px;
+  padding: 0 8px;
+}
+
+/* ───────────── Buttons ───────────── */
+
+button.ghost, button.filled {
+  background: none;
+  border: none;
+  box-shadow: none;
+  border-radius: 6px;
+  min-height: 0;
+  min-width: 0;
+  padding: 5px 8px;
+  font-size: 12px;
+  color: #7E7E88;
+  outline: none;
+  transition: background-color 90ms ease-out, color 90ms ease-out;
+}
+
+.footer button.ghost {
+  margin: 8px 0;
+}
+
+button.ghost image {
+  -gtk-icon-size: 12px;
+}
+
+button.ghost:hover {
+  background-color: #212126;
+  color: #E4E4E8;
+}
+
+button.ghost:active {
+  background-color: #2A2A31;
+}
+
+button.filled {
+  background-color: #2A2A31;
+  color: #E4E4E8;
+  padding: 7px 14px;
+}
+
+button.filled.small {
+  padding: 5px 12px;
+}
+
+button.filled:hover {
+  background-color: #33333B;
+}
+
+button.filled:active {
+  background-color: #3B3B44;
+}
+
+button.ghost:focus-visible, button.filled:focus-visible {
+  box-shadow: inset 0 0 0 1px alpha(#7AA2F7, 0.55);
+}
+
+/* ───────────── Content ───────────── */
+
+.big-icon {
+  color: #55555E;
+}
+
+.placeholder-title {
+  color: #7E7E88;
+  font-size: 14px;
+}
+
+.hint {
+  color: #55555E;
+  font-size: 12px;
+}
+
+.empty-title {
+  color: #E4E4E8;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.empty-body {
+  color: #7E7E88;
+  font-size: 12px;
+}
+
+.muted {
+  color: #7E7E88;
+  font-size: 12px;
+}
+
+.exited-bar {
+  background-color: #17171A;
+  border-top: 1px solid #232327;
+  min-height: 46px;
+  padding: 0 8px 0 16px;
+}
+
+.ended {
+  color: #E4E4E8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+vte-terminal {
+  padding: 0;
+}
+
+/* ───────────── Scrollbars ───────────── */
+
+scrollbar {
+  background: none;
+  border: none;
+}
+
+scrollbar slider {
+  background-color: alpha(#FFFFFF, 0.2);
+  border: none;
+  border-radius: 3px;
+  min-width: 6px;
+  min-height: 24px;
+  margin: 0;
+}
+
+scrollbar slider:hover {
+  background-color: alpha(#FFFFFF, 0.3);
+}
+
+scrollbar.overlay-indicator:not(.hovering) slider {
+  min-width: 4px;
+  min-height: 24px;
+  margin: 0 1px;
+}
+
+/* ───────────── Menus & tooltips ───────────── */
+
+popover.menu > contents {
+  background-color: #1F1F24;
+  border: 1px solid #2E2E35;
+  border-radius: 8px;
+  padding: 3px;
+  /* no shadow: on a non-compositing X11 WM (plain i3) it would render as a black box */
+  box-shadow: none;
+  margin: 0;
+}
+
+popover.menu {
+  padding: 0;
+  box-shadow: none;
+}
+
+/* One surface: nothing inside the menu paints its own background. */
+popover.menu > contents scrolledwindow,
+popover.menu > contents viewport,
+popover.menu > contents stack,
+popover.menu > contents box {
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+popover.menu modelbutton {
+  border-radius: 5px;
+  padding: 6px 24px 6px 12px;
+  min-width: 140px;
+  min-height: 0;
+  color: #E4E4E8;
+  font-size: 12px;
+}
+
+popover.menu modelbutton:hover,
+popover.menu modelbutton:selected {
+  background-color: #2A2A31;
+}
+
+popover.menu modelbutton:disabled {
+  color: #55555E;
+}
+
+popover.menu accelerator {
+  color: #55555E;
+  margin-left: 18px;
+}
+
+tooltip {
+  background-color: #1F1F24;
+  border: 1px solid #2E2E35;
+  border-radius: 6px;
+  color: #E4E4E8;
+  font-size: 12px;
+  box-shadow: none;
+}
+
+.connecting > label.hint {
+  transition: opacity 300ms ease-out;
+}

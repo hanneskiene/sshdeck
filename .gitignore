@@ -1,0 +1,9 @@
+# Rust
+/linux/target/
+
+# .NET
+/windows/bin/
+/windows/obj/
+/windows/publish/
+*.user
+.vs/
