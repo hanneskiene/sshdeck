@@ -5,6 +5,7 @@ using System.IO;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Threading;
 
@@ -35,6 +36,8 @@ public partial class MainWindow : Window
 
         SourceInitialized += (_, _) => Native.StyleTitleBar(this, Palette.Sidebar, Palette.Text, Palette.Border);
         PreviewKeyDown += Window_PreviewKeyDown;
+        // The wheel goes straight to the terminal's native window, so catch it at the message loop.
+        ComponentDispatcher.ThreadFilterMessage += OnThreadFilterMessage;
         Closing += (_, _) => { foreach (var s in _sessions.Values) s.Close(); };
 
         ReloadHosts();
@@ -250,15 +253,40 @@ public partial class MainWindow : Window
     {
         var ctrl = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         var shift = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift);
+
+        // While a terminal has focus, only Ctrl+Shift shortcuts and Ctrl+PgUp/PgDn belong to the app;
+        // Ctrl+K, Ctrl+Tab etc. go to the shell. WPF reports no focused element while the hosted
+        // terminal window has focus, but the key event still comes from inside the terminal control.
+        Session? focused = null;
+        var inTerminal = _active is not null && _sessions.TryGetValue(_active, out focused)
+                         && e.OriginalSource is DependencyObject src
+                         && (src == focused.Terminal || focused.Terminal.IsAncestorOf(src));
+        // WPF would turn Tab into focus navigation (jumping to the filter box) before the hosted
+        // terminal window ever sees it, so feed it to the shell ourselves.
+        if (inTerminal && e.Key == Key.Tab && !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt))
+        {
+            focused!.SendInput(shift ? "\x1b[Z" : "\t");
+            e.Handled = true;
+            return;
+        }
+
         if (!ctrl) return;
 
         switch (e.Key)
         {
-            case Key.Tab:
+            case Key.Tab when !inTerminal:
                 Cycle(shift ? -1 : 1);
                 e.Handled = true;
                 break;
-            case Key.K:
+            case Key.PageDown when !shift:
+                Cycle(1);
+                e.Handled = true;
+                break;
+            case Key.PageUp when !shift:
+                Cycle(-1);
+                e.Handled = true;
+                break;
+            case Key.K when shift || !inTerminal:
                 FilterBox.Focus();
                 FilterBox.SelectAll();
                 e.Handled = true;
@@ -268,6 +296,19 @@ public partial class MainWindow : Window
                 e.Handled = true;
                 break;
         }
+    }
+
+    /// <summary>Sends wheel turns over the terminal to the remote program when it wants them.</summary>
+    private void OnThreadFilterMessage(ref MSG msg, ref bool handled)
+    {
+        if (handled || msg.message != Native.WM_MOUSEWHEEL) return;
+        if (_active is null || !_sessions.TryGetValue(_active, out var s) || !s.OwnsWindow(msg.hwnd)) return;
+
+        var wParam = (long)msg.wParam;
+        var lParam = (long)msg.lParam;
+        var delta = (short)((wParam >> 16) & 0xFFFF);
+        var shift = (wParam & 0x0004) != 0; // MK_SHIFT
+        handled = s.HandleWheel(delta, shift, (short)(lParam & 0xFFFF), (short)((lParam >> 16) & 0xFFFF));
     }
 
     private void Reconnect_Click(object sender, RoutedEventArgs e)

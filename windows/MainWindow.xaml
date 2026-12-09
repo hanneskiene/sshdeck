@@ -189,7 +189,7 @@
                            Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center" />
                 <TextBlock Text="Select a host to connect" Margin="0,14,0,0" FontSize="14"
                            Foreground="{StaticResource MutedBrush}" HorizontalAlignment="Center" />
-                <TextBlock Text="Ctrl+Tab switches between open sessions" Margin="0,4,0,0" FontSize="12"
+                <TextBlock Text="Ctrl+Tab or Ctrl+PgDn switches between open sessions" Margin="0,4,0,0" FontSize="12"
                            Foreground="{StaticResource FaintBrush}" HorizontalAlignment="Center" />
             </StackPanel>
 

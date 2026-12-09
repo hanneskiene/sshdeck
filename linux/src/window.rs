@@ -135,7 +135,7 @@ impl Deck {
         let placeholder = centered(&[
             big_icon("utilities-terminal-symbolic").upcast(),
             spaced(label("Select a host to connect", &["placeholder-title"]), 14),
-            spaced(label("Ctrl+Tab switches between open sessions", &["hint"]), 4),
+            spaced(label("Ctrl+Tab or Ctrl+PgDn switches between open sessions", &["hint"]), 4),
         ]);
 
         let body = gtk::Label::builder()
@@ -416,15 +416,17 @@ impl Deck {
         if !ctrl {
             return glib::Propagation::Proceed;
         }
-        let in_terminal = || {
-            self.active_session().is_some_and(|s| s.terminal().has_focus())
-        };
+        // While a terminal has focus, only Ctrl+Shift shortcuts and Ctrl+PgUp/PgDn belong to the app;
+        // Ctrl+K, Ctrl+Tab etc. go to the shell.
+        let in_terminal = self.active_session().is_some_and(|s| s.terminal().has_focus());
         match key.to_lower() {
-            gdk::Key::Tab | gdk::Key::ISO_Left_Tab | gdk::Key::KP_Tab => {
+            gdk::Key::Tab | gdk::Key::ISO_Left_Tab | gdk::Key::KP_Tab if !in_terminal => {
                 let back = shift || key == gdk::Key::ISO_Left_Tab;
                 self.cycle(if back { -1 } else { 1 });
             }
-            gdk::Key::k if !shift => {
+            gdk::Key::Page_Down | gdk::Key::KP_Page_Down if !shift => self.cycle(1),
+            gdk::Key::Page_Up | gdk::Key::KP_Page_Up if !shift => self.cycle(-1),
+            gdk::Key::k if shift || !in_terminal => {
                 self.filter.grab_focus();
                 self.filter.select_region(0, -1);
             }
@@ -434,8 +436,8 @@ impl Deck {
                     self.disconnect(&h);
                 }
             }
-            gdk::Key::c if shift && in_terminal() => self.active_session().unwrap().copy(),
-            gdk::Key::v if shift && in_terminal() => self.active_session().unwrap().paste(),
+            gdk::Key::c if shift && in_terminal => self.active_session().unwrap().copy(),
+            gdk::Key::v if shift && in_terminal => self.active_session().unwrap().paste(),
             _ => return glib::Propagation::Proceed,
         }
         glib::Propagation::Stop

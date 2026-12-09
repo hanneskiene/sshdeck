@@ -36,14 +36,16 @@ Grab the latest build from [**Releases**](https://github.com/hanneskiene/sshdeck
 
 | Shortcut | Action |
 | --- | --- |
-| `Ctrl+K` | Filter hosts |
+| `Ctrl+Shift+K` | Filter hosts (`Ctrl+K` also works outside a terminal) |
 | `Enter` | Connect to the selected host, or reconnect an ended session |
 | `↑` / `↓` | Move through the list (switches between already open sessions) |
-| `Ctrl+Tab` / `Ctrl+Shift+Tab` | Cycle through open sessions |
+| `Ctrl+PgDn` / `Ctrl+PgUp` | Cycle through open sessions (`Ctrl+Tab` / `Ctrl+Shift+Tab` also work outside a terminal) |
 | `Ctrl+Shift+W` | Close the current session |
 | `Esc` (in filter) | Clear the filter and go back to the terminal |
 | `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste (Linux) |
 | `Ctrl+Click` | Open a link in the terminal (Linux) |
+
+While a terminal has focus, every other key (`Ctrl+K`, `Tab`, `Ctrl+Tab`, arrows, …) goes to the remote shell.
 
 Right-click a host to connect, reconnect or disconnect it.
 
