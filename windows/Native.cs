@@ -15,6 +15,7 @@ internal static class Native
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(IntPtr hwnd, int attr, ref int value, int size);
 
+    public const int WM_RBUTTONDOWN = 0x0204;
     public const int WM_MOUSEWHEEL = 0x020A;
 
     [StructLayout(LayoutKind.Sequential)]

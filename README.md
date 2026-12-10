@@ -42,7 +42,7 @@ Grab the latest build from [**Releases**](https://github.com/hanneskiene/sshdeck
 | `Ctrl+PgDn` / `Ctrl+PgUp` | Cycle through open sessions (`Ctrl+Tab` / `Ctrl+Shift+Tab` also work outside a terminal) |
 | `Ctrl+Shift+W` | Close the current session |
 | `Esc` (in filter) | Clear the filter and go back to the terminal |
-| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste (Linux) |
+| `Ctrl+Shift+C` / `Ctrl+Shift+V` | Copy / paste (on Windows, right-click does too) |
 | `Ctrl+Click` | Open a link in the terminal (Linux) |
 
 While a terminal has focus, every other key (`Ctrl+K`, `Tab`, `Ctrl+Tab`, arrows, …) goes to the remote shell.

@@ -2,12 +2,12 @@ namespace SshDeck;
 
 /// <summary>
 /// Follows the private modes (DECSET/DECRST, <c>ESC [ ? n h/l</c>) that the program in the terminal
-/// turns on and off, so the mouse wheel can be routed the way a regular terminal would.
+/// turns on and off, so the mouse wheel and pastes can be handled the way a regular terminal would.
 /// Fed from the ConPTY output stream, on the reader thread.
 /// </summary>
 public sealed class TerminalModes
 {
-    private volatile bool _mouseX10, _mouseButton, _mouseDrag, _mouseAny, _sgr, _alt1049, _alt1047, _alt47, _appCursor;
+    private volatile bool _mouseX10, _mouseButton, _mouseDrag, _mouseAny, _sgr, _alt1049, _alt1047, _alt47, _appCursor, _bracketedPaste;
 
     /// <summary>The program asked for mouse reports (vim with mouse=a, tmux, htop…).</summary>
     public bool MouseReporting => _mouseX10 || _mouseButton || _mouseDrag || _mouseAny;
@@ -17,6 +17,8 @@ public sealed class TerminalModes
     public bool AlternateScreen => _alt1049 || _alt1047 || _alt47;
     /// <summary>Cursor keys are in application mode (<c>ESC O A</c> rather than <c>ESC [ A</c>).</summary>
     public bool AppCursorKeys => _appCursor;
+    /// <summary>The program wants pastes wrapped in <c>ESC[200~</c> … <c>ESC[201~</c> (bash, vim, nano…).</summary>
+    public bool BracketedPaste => _bracketedPaste;
 
     // Parser state survives between chunks, so a sequence split across two reads is still seen.
     private int _state; // 0 text, 1 after ESC, 2 after ESC[, 3 in ESC[? params
@@ -26,7 +28,7 @@ public sealed class TerminalModes
     public void Reset()
     {
         _mouseX10 = _mouseButton = _mouseDrag = _mouseAny = _sgr = false;
-        _alt1049 = _alt1047 = _alt47 = _appCursor = false;
+        _alt1049 = _alt1047 = _alt47 = _appCursor = _bracketedPaste = false;
         _state = 0;
     }
 
@@ -76,6 +78,7 @@ public sealed class TerminalModes
             case 47: _alt47 = on; break;
             case 1047: _alt1047 = on; break;
             case 1049: _alt1049 = on; break;
+            case 2004: _bracketedPaste = on; break;
         }
     }
 }

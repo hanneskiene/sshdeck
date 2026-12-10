@@ -36,7 +36,7 @@ public partial class MainWindow : Window
 
         SourceInitialized += (_, _) => Native.StyleTitleBar(this, Palette.Sidebar, Palette.Text, Palette.Border);
         PreviewKeyDown += Window_PreviewKeyDown;
-        // The wheel goes straight to the terminal's native window, so catch it at the message loop.
+        // The wheel and right-click go straight to the terminal's native window, so catch them at the message loop.
         ComponentDispatcher.ThreadFilterMessage += OnThreadFilterMessage;
         Closing += (_, _) => { foreach (var s in _sessions.Values) s.Close(); };
 
@@ -272,6 +272,14 @@ public partial class MainWindow : Window
 
         if (!ctrl) return;
 
+        if (inTerminal && shift && !Keyboard.Modifiers.HasFlag(ModifierKeys.Alt) && e.Key is (Key.C or Key.V))
+        {
+            if (e.Key == Key.C) focused!.Copy();
+            else focused!.Paste();
+            e.Handled = true;
+            return;
+        }
+
         switch (e.Key)
         {
             case Key.Tab when !inTerminal:
@@ -298,11 +306,23 @@ public partial class MainWindow : Window
         }
     }
 
-    /// <summary>Sends wheel turns over the terminal to the remote program when it wants them.</summary>
+    /// <summary>
+    /// Sends wheel turns over the terminal to the remote program when it wants them, and handles
+    /// right-click (copy the selection, or paste) in place of the control's own broken paste.
+    /// </summary>
     private void OnThreadFilterMessage(ref MSG msg, ref bool handled)
     {
-        if (handled || msg.message != Native.WM_MOUSEWHEEL) return;
+        if (handled || msg.message is not (Native.WM_MOUSEWHEEL or Native.WM_RBUTTONDOWN)) return;
         if (_active is null || !_sessions.TryGetValue(_active, out var s) || !s.OwnsWindow(msg.hwnd)) return;
+
+        if (msg.message == Native.WM_RBUTTONDOWN)
+        {
+            // Programs that asked for mouse reports get the click themselves; Shift overrides.
+            if (s.Modes.MouseReporting && !Keyboard.Modifiers.HasFlag(ModifierKeys.Shift)) return;
+            if (!s.Copy()) s.Paste();
+            handled = true;
+            return;
+        }
 
         var wParam = (long)msg.wParam;
         var lParam = (long)msg.lParam;

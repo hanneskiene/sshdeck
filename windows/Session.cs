@@ -1,4 +1,6 @@
 using System.IO;
+using System.Runtime.InteropServices;
+using System.Text;
 using System.Windows;
 using System.Windows.Interop;
 using System.Windows.Media;
@@ -164,6 +166,47 @@ public sealed class Session
 
     /// <summary>Writes raw input to the ssh process as if it had been typed in the terminal.</summary>
     public void SendInput(string text) => Terminal.ConPTYTerm?.WriteToTerm(text);
+
+    // ───────────── Clipboard ─────────────
+
+    /// <summary>
+    /// Pastes the clipboard's text. The control's own paste sends it verbatim, so the CR LF of Windows
+    /// text arrives as two newlines, and it ignores bracketed paste.
+    /// </summary>
+    public void Paste()
+    {
+        if (Host.State != SessionState.Connected) return;
+        string text;
+        try { text = Clipboard.GetText(); }
+        catch (ExternalException) { return; } // another program is holding the clipboard
+        if (PreparePaste(text, Modes.BracketedPaste) is { Length: > 0 } input) SendInput(input);
+    }
+
+    /// <summary>Copies the selected text and clears the selection. False if nothing was selected.</summary>
+    public bool Copy()
+    {
+        var text = Terminal.Terminal?.GetSelectedText();
+        if (string.IsNullOrEmpty(text)) return false;
+        try { Clipboard.SetDataObject(text, copy: true); }
+        catch (ExternalException) { /* another program is holding the clipboard */ }
+        return true;
+    }
+
+    /// <summary>
+    /// Text as it should be sent to the terminal: every line break is one CR (what Enter sends), other
+    /// control characters are dropped so pasted text can't smuggle in escape sequences.
+    /// </summary>
+    private static string PreparePaste(string text, bool bracketed)
+    {
+        var sb = new StringBuilder(text.Length + 12);
+        foreach (var c in text.ReplaceLineEndings("\n"))
+        {
+            if (c == '\n') sb.Append('\r');
+            else if (c == '\t' || !char.IsControl(c)) sb.Append(c);
+        }
+        if (sb.Length == 0 || !bracketed) return sb.ToString();
+        return sb.Insert(0, "\x1b[200~").Append("\x1b[201~").ToString();
+    }
 
     public void Close()
     {
