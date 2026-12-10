@@ -1,6 +1,6 @@
 [package]
 name = "sshdeck"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2024"
 description = "A fast, minimal SSH launcher: your ~/.ssh/config hosts next to embedded terminals."
 license = "MIT"
